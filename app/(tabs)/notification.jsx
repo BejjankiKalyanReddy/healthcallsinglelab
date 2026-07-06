@@ -182,22 +182,22 @@ export default function Notification() {
 
   return (
     <View style={styles.container}>
-      {/* Premium custom Header */}
-      <View style={styles.header}>
-        <View style={styles.headerTitleRow}>
-          <Text style={styles.headerTitle}>Notification Hub</Text>
-          {unreadCount > 0 && (
-            <View style={styles.unreadBadge}>
-              <Text style={styles.unreadBadgeText}>{unreadCount} New</Text>
-            </View>
-          )}
-        </View>
-        {notifications.length > 0 && (
+      {/* Notifications Control Bar */}
+      {notifications.length > 0 && (
+        <View style={styles.controlBar}>
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <Ionicons name="notifications-outline" size={16} color="#64748b" style={{ marginRight: 6 }} />
+            {unreadCount > 0 ? (
+              <Text style={styles.unreadCountText}>{unreadCount} New</Text>
+            ) : (
+              <Text style={styles.unreadCountText}>0 New</Text>
+            )}
+          </View>
           <TouchableOpacity onPress={handleMarkAllRead}>
-            <Text style={styles.headerActionLabel}>Mark all read</Text>
+            <Text style={styles.markAllReadText}>Mark all read</Text>
           </TouchableOpacity>
-        )}
-      </View>
+        </View>
+      )}
 
       {/* Categorized Filter tags */}
       <View style={styles.filterBar}>
@@ -510,5 +510,25 @@ const styles = StyleSheet.create({
   deleteBtn: {
     padding: 4,
     marginLeft: "auto",
+  },
+  controlBar: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    backgroundColor: "#fff",
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: "#f1f5f9",
+  },
+  unreadCountText: {
+    fontSize: 13,
+    color: "#64748b",
+    fontWeight: "600",
+  },
+  markAllReadText: {
+    fontSize: 13,
+    color: "#0ea5e9",
+    fontWeight: "700",
   },
 });

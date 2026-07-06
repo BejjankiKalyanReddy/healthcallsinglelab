@@ -233,6 +233,30 @@ export default function Tests() {
                     {selectedTest.collectionTube || "N/A"}
                   </Text>
                 </View>
+                {selectedTest.testCode ? (
+                  <View style={styles.detailRow}>
+                    <Text style={styles.detailLabel}>{t("test_code", language)}</Text>
+                    <Text style={[styles.detailValue, { color: "#0ea5e9", fontWeight: "600" }]}>
+                      {selectedTest.testCode}
+                    </Text>
+                  </View>
+                ) : null}
+                {selectedTest.method ? (
+                  <View style={styles.detailRow}>
+                    <Text style={styles.detailLabel}>{t("method", language)}</Text>
+                    <Text style={[styles.detailValue, { color: "#8b5cf6", fontWeight: "600" }]}>
+                      {selectedTest.method}
+                    </Text>
+                  </View>
+                ) : null}
+                {selectedTest.schedule ? (
+                  <View style={styles.detailRow}>
+                    <Text style={styles.detailLabel}>{t("schedule", language)}</Text>
+                    <Text style={[styles.detailValue, { color: "#f59e0b", fontWeight: "600" }]}>
+                      {selectedTest.schedule}
+                    </Text>
+                  </View>
+                ) : null}
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>{t("report_time", language)}</Text>
                   <Text style={styles.detailValue}>{selectedTest.testReportTime || "12 Hours"}</Text>

@@ -122,189 +122,388 @@ export default function OrderDetails() {
         </tr>
       `).join("") || "";
 
-      const html = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <meta charset="utf-8">
-          <title>Invoice - #${order.orderId}</title>
-          <style>
-            body {
-              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-              color: #333;
-              padding: 40px;
-              line-height: 1.5;
-            }
-            .invoice-header {
-              display: flex;
-              justify-content: space-between;
-              align-items: center;
-              border-bottom: 3px solid #0ea5e9;
-              padding-bottom: 20px;
-              margin-bottom: 30px;
-            }
-            .logo-section h1 {
-              margin: 0;
-              font-size: 26px;
-              color: #0ea5e9;
-              font-weight: 700;
-            }
-            .logo-section p {
-              margin: 4px 0 0 0;
-              font-size: 13px;
-              color: #64748b;
-            }
-            .invoice-details {
-              text-align: right;
-            }
-            .invoice-details h2 {
-              margin: 0;
-              font-size: 22px;
-              color: #1e293b;
-            }
-            .invoice-details p {
-              margin: 4px 0 0 0;
-              font-size: 13px;
-              color: #64748b;
-            }
-            .info-grid {
-              display: flex;
-              justify-content: space-between;
-              margin-bottom: 30px;
-              gap: 20px;
-            }
-            .info-col {
-              flex: 1;
-              background-color: #f8fafc;
-              border: 1px solid #e2e8f0;
-              border-radius: 8px;
-              padding: 15px;
-            }
-            .info-col h3 {
-              margin: 0 0 10px 0;
-              font-size: 12px;
-              text-transform: uppercase;
-              letter-spacing: 0.5px;
-              color: #64748b;
-            }
-            .info-col p {
-              margin: 4px 0;
-              font-size: 13px;
-              color: #334155;
-            }
-            .items-table {
-              width: 100%;
-              border-collapse: collapse;
-              margin-bottom: 30px;
-            }
-            .items-table th {
-              background-color: #f1f5f9;
-              border-bottom: 2px solid #cbd5e1;
-              padding: 12px 10px;
-              text-align: left;
-              font-size: 12px;
-              text-transform: uppercase;
-              color: #475569;
-              font-weight: 600;
-            }
-            .totals-section {
-              display: flex;
-              justify-content: flex-end;
-            }
-            .totals-box {
-              width: 300px;
-              border-top: 2px solid #e2e8f0;
-              padding-top: 15px;
-            }
-            .total-row {
-              display: flex;
-              justify-content: space-between;
-              margin-bottom: 8px;
-              font-size: 13px;
-              color: #64748b;
-            }
-            .total-row.grand-total {
-              font-size: 18px;
-              color: #0f172a;
-              font-weight: 700;
-              border-top: 1px solid #e2e8f0;
-              padding-top: 8px;
-              margin-top: 8px;
-            }
-            .footer {
-              margin-top: 60px;
-              text-align: center;
-              border-top: 1px solid #e2e8f0;
-              padding-top: 20px;
-              font-size: 12px;
-              color: #94a3b8;
-            }
-          </style>
-        </head>
-        <body>
-          <div class="invoice-header">
-            <div class="logo-section">
-              <h1>${labName}</h1>
-              <p>Partner Contact: ${labPhone}</p>
-            </div>
-            <div class="invoice-details">
-              <h2>INVOICE</h2>
-              <p>Invoice ID: HC-${order.orderId}</p>
-              <p>Booked Date: ${formatBookingDate(order.createdAt)}</p>
-            </div>
-          </div>
-
-          <div class="info-grid">
-            <div class="info-col">
-              <h3>Patient / Recipient</h3>
-              <p><strong>Name:</strong> ${order.fullname}</p>
-              <p><strong>Mobile:</strong> ${order.mobile}</p>
-            </div>
-            <div class="info-col">
-              <h3>Collection Details</h3>
-              <p><strong>Mode:</strong> ${order.collectionType === 'home' ? 'Home Sample Collection' : 'Clinic Walk-in Visit'}</p>
-              <p><strong>Time Slot:</strong> ${order.slotDate}, ${order.slotTime}</p>
-              <p><strong>Address:</strong> ${order.addressDetails}</p>
-            </div>
-          </div>
-
-          <table class="items-table">
-            <thead>
-              <tr>
-                <th style="width: 10%;">#</th>
-                <th style="width: 70%;">Diagnostic Test / Package</th>
-                <th style="width: 20%; text-align: right;">Price</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${itemsHtml}
-            </tbody>
-          </table>
-
-          <div class="totals-section">
-            <div class="totals-box">
-              <div class="total-row">
-                <span>Payment Mode</span>
-                <span>${order.paymentMode}</span>
+      let html = "";
+      if (labDetails?.invoiceTemplate && labDetails.invoiceTemplate.startsWith("http")) {
+        html = `
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <meta charset="utf-8">
+            <title>Invoice - #${order.orderId}</title>
+            <style>
+              @page {
+                size: A4;
+                margin: 0;
+              }
+              body {
+                margin: 0;
+                padding: 0;
+                font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+                color: #1e293b;
+                background-image: url('${labDetails.invoiceTemplate}');
+                background-size: 100% 100%;
+                background-repeat: no-repeat;
+                width: 210mm;
+                height: 297mm;
+                box-sizing: border-box;
+              }
+              .content-wrapper {
+                padding-top: 55mm; /* Space for lab header */
+                padding-bottom: 45mm; /* Space for footer */
+                padding-left: 20mm;
+                padding-right: 20mm;
+                display: flex;
+                flex-direction: column;
+                height: 100%;
+                box-sizing: border-box;
+              }
+              .invoice-title {
+                font-size: 20px;
+                font-weight: bold;
+                color: #0f172a;
+                text-transform: uppercase;
+                border-bottom: 2px solid #e2e8f0;
+                padding-bottom: 6px;
+                margin-bottom: 16px;
+                text-align: center;
+                letter-spacing: 1px;
+              }
+              .meta-grid {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 20px;
+                gap: 15px;
+              }
+              .meta-col {
+                flex: 1;
+                background-color: rgba(248, 250, 252, 0.9);
+                border: 1px solid #e2e8f0;
+                border-radius: 6px;
+                padding: 10px;
+              }
+              .meta-col h3 {
+                margin: 0 0 6px 0;
+                font-size: 10px;
+                text-transform: uppercase;
+                color: #64748b;
+                letter-spacing: 0.5px;
+              }
+              .meta-col p {
+                margin: 3px 0;
+                font-size: 11px;
+                color: #334155;
+              }
+              .items-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 20px;
+              }
+              .items-table th {
+                background-color: rgba(241, 245, 249, 0.9);
+                border-bottom: 2px solid #cbd5e1;
+                padding: 8px 10px;
+                text-align: left;
+                font-size: 10px;
+                text-transform: uppercase;
+                color: #475569;
+                font-weight: 600;
+              }
+              .items-table td {
+                padding: 8px 10px;
+                border-bottom: 1px solid #e2e8f0;
+                font-size: 11px;
+              }
+              .totals-container {
+                display: flex;
+                justify-content: flex-end;
+                margin-top: auto;
+              }
+              .totals-box {
+                width: 250px;
+                border-top: 2px solid #e2e8f0;
+                padding-top: 10px;
+              }
+              .total-row {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 5px;
+                font-size: 11px;
+                color: #64748b;
+              }
+              .total-row.grand-total {
+                font-size: 14px;
+                color: #0f172a;
+                font-weight: 700;
+                border-top: 1px solid #e2e8f0;
+                padding-top: 5px;
+                margin-top: 5px;
+              }
+              .notice {
+                margin-top: 20px;
+                font-size: 9px;
+                color: #94a3b8;
+                text-align: center;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="content-wrapper">
+              <div class="invoice-title">Diagnostic Test Invoice</div>
+              
+              <div class="meta-grid">
+                <div class="meta-col">
+                  <h3>Patient Details</h3>
+                  <p><strong>Name:</strong> ${order.fullname}</p>
+                  <p><strong>Mobile:</strong> ${order.mobile}</p>
+                  <p><strong>Date Booked:</strong> ${formatBookingDate(order.createdAt)}</p>
+                </div>
+                <div class="meta-col">
+                  <h3>Visit / Collection</h3>
+                  <p><strong>Mode:</strong> ${order.collectionType === 'home' ? 'Home Sample Collection' : 'Clinic Walk-in Visit'}</p>
+                  <p><strong>Slot:</strong> ${order.slotDate}, ${order.slotTime}</p>
+                  <p><strong>Address:</strong> ${order.addressDetails || 'N/A'}</p>
+                </div>
               </div>
-              <div class="total-row">
-                <span>Payment Status</span>
-                <span style="font-weight: bold; color: ${order.paymentStatus === 'PAID' ? '#16a34a' : '#ef4444'}">${order.paymentStatus}</span>
+
+              <table class="items-table">
+                <thead>
+                  <tr>
+                    <th style="width: 10%;">#</th>
+                    <th style="width: 75%;">Diagnostic Test / Package Name</th>
+                    <th style="width: 15%; text-align: right;">Price</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${itemsHtml}
+                </tbody>
+              </table>
+
+              <div class="totals-container">
+                <div class="totals-box">
+                  <div class="total-row">
+                    <span>Payment Mode:</span>
+                    <span>${order.paymentMode}</span>
+                  </div>
+                  <div class="total-row">
+                    <span>Payment Status:</span>
+                    <span style="font-weight: bold; color: ${order.paymentStatus === 'PAID' ? '#16a34a' : '#ef4444'}">${order.paymentStatus}</span>
+                  </div>
+                  <div class="total-row grand-total">
+                    <span>Amount Paid:</span>
+                    <span>₹${order.totalAmount}</span>
+                  </div>
+                </div>
               </div>
-              <div class="total-row grand-total">
-                <span>Amount Paid</span>
-                <span>₹${order.totalAmount}</span>
+
+              <div class="notice">
+                <p>This is a computer-generated document. No signature required.</p>
+                <p>For support, contact ${labName} at ${labPhone}.</p>
               </div>
             </div>
-          </div>
+          </body>
+          </html>
+        `;
+      } else if (labDetails?.invoiceTemplate) {
+        html = labDetails.invoiceTemplate
+          .replace(/\{\{orderId\}\}/g, String(order.orderId))
+          .replace(/\{\{patientName\}\}/g, String(order.fullname))
+          .replace(/\{\{patientMobile\}\}/g, String(order.mobile))
+          .replace(/\{\{labName\}\}/g, String(labName))
+          .replace(/\{\{labPhone\}\}/g, String(labPhone))
+          .replace(/\{\{slotDate\}\}/g, String(order.slotDate))
+          .replace(/\{\{slotTime\}\}/g, String(order.slotTime))
+          .replace(/\{\{collectionType\}\}/g, String(order.collectionType === 'home' ? 'Home Sample Collection' : 'Clinic Walk-in Visit'))
+          .replace(/\{\{addressDetails\}\}/g, String(order.addressDetails || 'N/A'))
+          .replace(/\{\{paymentMode\}\}/g, String(order.paymentMode))
+          .replace(/\{\{paymentStatus\}\}/g, String(order.paymentStatus))
+          .replace(/\{\{totalAmount\}\}/g, String(order.totalAmount))
+          .replace(/\{\{bookingDate\}\}/g, String(formatBookingDate(order.createdAt)))
+          .replace(/\{\{itemsTable\}\}/g, itemsHtml);
+      } else {
+        html = `
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <meta charset="utf-8">
+            <title>Invoice - #${order.orderId}</title>
+            <style>
+              body {
+                font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+                color: #333;
+                padding: 40px;
+                line-height: 1.5;
+              }
+              .invoice-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border-bottom: 3px solid #0ea5e9;
+                padding-bottom: 20px;
+                margin-bottom: 30px;
+              }
+              .logo-section h1 {
+                margin: 0;
+                font-size: 26px;
+                color: #0ea5e9;
+                font-weight: 700;
+              }
+              .logo-section p {
+                margin: 4px 0 0 0;
+                font-size: 13px;
+                color: #64748b;
+              }
+              .invoice-details {
+                text-align: right;
+              }
+              .invoice-details h2 {
+                margin: 0;
+                font-size: 22px;
+                color: #1e293b;
+              }
+              .invoice-details p {
+                margin: 4px 0 0 0;
+                font-size: 13px;
+                color: #64748b;
+              }
+              .info-grid {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 30px;
+                gap: 20px;
+              }
+              .info-col {
+                flex: 1;
+                background-color: #f8fafc;
+                border: 1px solid #e2e8f0;
+                border-radius: 8px;
+                padding: 15px;
+              }
+              .info-col h3 {
+                margin: 0 0 10px 0;
+                font-size: 12px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                color: #64748b;
+              }
+              .info-col p {
+                margin: 4px 1px;
+                font-size: 13px;
+                color: #334155;
+              }
+              .items-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 30px;
+              }
+              .items-table th {
+                background-color: #f1f5f9;
+                border-bottom: 2px solid #cbd5e1;
+                padding: 12px 10px;
+                text-align: left;
+                font-size: 12px;
+                text-transform: uppercase;
+                color: #475569;
+                font-weight: 600;
+              }
+              .totals-section {
+                display: flex;
+                justify-content: flex-end;
+              }
+              .totals-box {
+                width: 300px;
+                border-top: 2px solid #e2e8f0;
+                padding-top: 15px;
+              }
+              .total-row {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 8px;
+                font-size: 13px;
+                color: #64748b;
+              }
+              .total-row.grand-total {
+                font-size: 18px;
+                color: #0f172a;
+                font-weight: 700;
+                border-top: 1px solid #e2e8f0;
+                padding-top: 8px;
+                margin-top: 8px;
+              }
+              .footer {
+                margin-top: 60px;
+                text-align: center;
+                border-top: 1px solid #e2e8f0;
+                padding-top: 20px;
+                font-size: 12px;
+                color: #94a3b8;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="invoice-header">
+              <div class="logo-section">
+                <h1>${labName}</h1>
+                <p>Partner Contact: ${labPhone}</p>
+              </div>
+              <div class="invoice-details">
+                <h2>INVOICE</h2>
+                <p>Invoice ID: HC-${order.orderId}</p>
+                <p>Booked Date: ${formatBookingDate(order.createdAt)}</p>
+              </div>
+            </div>
 
-          <div class="footer">
-            <p>This is a computer-generated document. No signature required.</p>
-            <p>For questions or support regarding this invoice, contact ${labName} at ${labPhone}.</p>
-          </div>
-        </body>
-        </html>
-      `;
+            <div class="info-grid">
+              <div class="info-col">
+                <h3>Patient / Recipient</h3>
+                <p><strong>Name:</strong> ${order.fullname}</p>
+                <p><strong>Mobile:</strong> ${order.mobile}</p>
+              </div>
+              <div class="info-col">
+                <h3>Collection Details</h3>
+                <p><strong>Mode:</strong> ${order.collectionType === 'home' ? 'Home Sample Collection' : 'Clinic Walk-in Visit'}</p>
+                <p><strong>Time Slot:</strong> ${order.slotDate}, ${order.slotTime}</p>
+                <p><strong>Address:</strong> ${order.addressDetails}</p>
+              </div>
+            </div>
+
+            <table class="items-table">
+              <thead>
+                <tr>
+                  <th style="width: 10%;">#</th>
+                  <th style="width: 70%;">Diagnostic Test / Package</th>
+                  <th style="width: 20%; text-align: right;">Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${itemsHtml}
+              </tbody>
+            </table>
+
+            <div class="totals-section">
+              <div class="totals-box">
+                <div class="total-row">
+                  <span>Payment Mode</span>
+                  <span>${order.paymentMode}</span>
+                </div>
+                <div class="total-row">
+                  <span>Payment Status</span>
+                  <span style="font-weight: bold; color: ${order.paymentStatus === 'PAID' ? '#16a34a' : '#ef4444'}">${order.paymentStatus}</span>
+                </div>
+                <div class="total-row grand-total">
+                  <span>Amount Paid</span>
+                  <span>₹${order.totalAmount}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="footer">
+              <p>This is a computer-generated document. No signature required.</p>
+              <p>For questions or support regarding this invoice, contact ${labName} at ${labPhone}.</p>
+            </div>
+          </body>
+          </html>
+        `;
+      }
 
       const { uri } = await Print.printToFileAsync({ html });
       await Sharing.shareAsync(uri, { UTM_MEDIUM: "invoice" });

@@ -63,6 +63,24 @@ export default function TestCard({ item, getLabName, onShowAll, language = "en" 
               <Text style={styles.tubeText}>{t("collection_tube", language)}: {item.collectionTube}</Text>
             </View>
           ) : null}
+          {item.testCode ? (
+            <View style={styles.tubeRow}>
+              <Ionicons name="key-outline" size={10} color="#0ea5e9" style={{ marginRight: 4 }} />
+              <Text style={styles.tubeText}>{t("test_code", language)}: {item.testCode}</Text>
+            </View>
+          ) : null}
+          {item.method ? (
+            <View style={styles.tubeRow}>
+              <Ionicons name="flask-outline" size={10} color="#8b5cf6" style={{ marginRight: 4 }} />
+              <Text style={styles.tubeText}>{t("method", language)}: {item.method}</Text>
+            </View>
+          ) : null}
+          {item.schedule ? (
+            <View style={styles.tubeRow}>
+              <Ionicons name="calendar-outline" size={10} color="#f59e0b" style={{ marginRight: 4 }} />
+              <Text style={styles.tubeText}>{t("schedule", language)}: {item.schedule}</Text>
+            </View>
+          ) : null}
         </View>
 
         <View style={styles.actionButtons}>

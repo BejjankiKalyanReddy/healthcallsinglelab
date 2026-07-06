@@ -183,8 +183,7 @@ const styles = StyleSheet.create({
   },
   header: {
     backgroundColor: "#0ea5e9",
-    paddingTop: Platform.OS === "ios" ? 50 : 20,
-    paddingBottom: 15,
+    paddingVertical: 15,
     paddingHorizontal: 15,
     flexDirection: "row",
     alignItems: "center",

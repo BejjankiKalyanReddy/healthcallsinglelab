@@ -7,7 +7,7 @@ export default ({ config }) => {
     },
     extra: {
       ...config.extra,
-      backendIp: "healthcallbackend.ap-south-1.elasticbeanstalk.com",
+      backendIp: "backend.healthcall.co.in",
     },
   };
 };

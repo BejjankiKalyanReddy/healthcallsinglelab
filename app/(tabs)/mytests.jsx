@@ -113,11 +113,6 @@ export default function MyTests() {
 
   return (
     <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>{t("fasting_req", language) === "ఉపవాసం అవసరం" ? "నా టెస్ట్ బుకింగ్‌లు" : "My Test Bookings"}</Text>
-      </View>
-
       {/* Segmented Tab Controls */}
       <View style={styles.tabBar}>
         <TouchableOpacity

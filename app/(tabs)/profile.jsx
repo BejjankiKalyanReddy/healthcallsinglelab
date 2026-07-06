@@ -435,11 +435,6 @@ export default function Profile() {
 
   return (
     <View style={styles.container}>
-      {/* Dynamic Dashboard Header */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>{t("personal_dashboard", language)}</Text>
-      </View>
-
       {/* Navigation Segments */}
       <View style={styles.segmentedControl}>
         <TouchableOpacity

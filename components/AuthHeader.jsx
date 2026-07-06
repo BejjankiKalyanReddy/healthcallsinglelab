@@ -24,6 +24,7 @@ import {
   useUserStore,
   useCartStore,
   useCurrentLocationStore,
+  useLanguageStore,
 } from "../scripts/store";
 
 import Constants from "expo-constants";
@@ -174,6 +175,55 @@ const AuthHeader = () => {
       console.log(err);
     }
   };
+
+  const { language } = useLanguageStore();
+  const isMyTests = pathname.includes("mytests");
+  const isNotification = pathname.includes("notification");
+  const isProfile = pathname.includes("profile");
+  const isPlainHeader = isMyTests || isNotification || isProfile;
+
+  if (isPlainHeader) {
+    let headerTitle = "";
+    if (isMyTests) {
+      switch (language) {
+        case "te": headerTitle = "నా బుకింగ్స్"; break;
+        case "hi": headerTitle = "मेरी बुकिंग"; break;
+        case "ta": headerTitle = "எனது முன்பதிவுகள்"; break;
+        case "kn": headerTitle = "ನನ್ನ ಬುಕಿಂಗ್ಸ್"; break;
+        default: headerTitle = "My Bookings";
+      }
+    } else if (isNotification) {
+      switch (language) {
+        case "te": headerTitle = "నోటిఫికేషన్లు"; break;
+        case "hi": headerTitle = "सूचनाएं"; break;
+        case "ta": headerTitle = "அறிவிப்புகள்"; break;
+        case "kn": headerTitle = "ಅಧಿಸೂಚನೆಗಳು"; break;
+        default: headerTitle = "Notifications";
+      }
+    } else if (isProfile) {
+      switch (language) {
+        case "te": headerTitle = "నా ప్రొఫైల్"; break;
+        case "hi": headerTitle = "मेरी प्रोफाइल"; break;
+        case "ta": headerTitle = "எனது சுயவிவரம்"; break;
+        case "kn": headerTitle = "ನನ್ನ ಪ್ರೊಫೈಲ್"; break;
+        default: headerTitle = "My Profile";
+      }
+    }
+
+    return (
+      <View style={[styles.topBar, { backgroundColor: "#0ea5e9", paddingVertical: 15, paddingHorizontal: 15 }]}>
+        <TouchableOpacity 
+          style={{ marginRight: 15 }} 
+          onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
+        >
+          <MaterialIcons name="menu" size={28} color="#fff" />
+        </TouchableOpacity>
+        <Text style={{ color: "#fff", fontSize: 20, fontWeight: "700", flex: 1 }}>
+          {headerTitle}
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <View>

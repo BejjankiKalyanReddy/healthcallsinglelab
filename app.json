@@ -16,7 +16,8 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "usesCleartextTraffic": true
     },
     "web": {
       "bundler": "metro",
@@ -24,11 +25,11 @@
       "favicon": "./assets/images/favicon.png"
     },
     "extra": {
-      "backendIp": "healthcallbackend.ap-south-1.elasticbeanstalk.com",
+      "backendIp": "backend.healthcall.co.in",
       "singleLabId": 440287,
       "router": {},
       "eas": {
-        "projectId": "1ee11217-d4c6-4b2b-a34c-d45d1ff13c31"
+        "projectId": "04f1fd84-304f-4c84-a20c-cda0e628a246"
       }
     },
     "plugins": [

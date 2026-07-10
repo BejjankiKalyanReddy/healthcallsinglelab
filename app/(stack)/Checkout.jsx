@@ -125,6 +125,15 @@ export default function Checkout() {
     const profile = profiles.find(p => p.profileId === selectedProfileId);
     const addr = locations.find(a => a.address_id === selectedAddrId);
     
+    if (!profile) {
+      Alert.alert("Patient Profile Required", "The selected patient profile could not be found.");
+      return;
+    }
+    if (!addr) {
+      Alert.alert("Address Required", "The selected address could not be found.");
+      return;
+    }
+
     setSelectedProfile(profile);
     setSelectedAddress({
       name: profile.fullname,
@@ -351,6 +360,7 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 16,
+    paddingBottom: 100,
   },
   addressHeader: {
     flexDirection: 'row',
@@ -510,21 +520,26 @@ const styles = StyleSheet.create({
     color: '#64748b',
   },
   supportCard: {
-    backgroundColor: '#fff',
+    backgroundColor: '#f0f9ff',
     borderRadius: 12,
     padding: 16,
     marginTop: 20,
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: '#bae6fd',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    shadowColor: '#0ea5e9',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
   },
   supportText: {
     fontSize: 13,
-    color: '#64748b',
-    fontWeight: '500',
+    color: '#0369a1',
+    fontWeight: '600',
   },
   supportButtons: {
     flexDirection: 'row',

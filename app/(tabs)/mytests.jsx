@@ -50,7 +50,7 @@ export default function MyTests() {
     try {
       if (showSpinner) setLoading(true);
       const response = await axios.get(`http://${backendApi}/api/orders/user/${user.user_id}`);
-      const data = response.data || [];
+      const data = Array.isArray(response.data) ? response.data : [];
       data.sort((a, b) => {
         const timeA = a.createdAt ? new Date(a.createdAt.replace(' ', 'T')).getTime() : 0;
         const timeB = b.createdAt ? new Date(b.createdAt.replace(' ', 'T')).getTime() : 0;

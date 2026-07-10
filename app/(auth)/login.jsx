@@ -1,18 +1,19 @@
 import { View, Text, TextInput, TouchableOpacity } from "react-native";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useRouter, useLocalSearchParams } from "expo-router";
 import { styles } from "../../styles/auth.style";
 import { BlurView } from "expo-blur";
 import AuthBanner from "../../components/AuthBanner";
 import { useLocationStore, useUserStore } from "../../scripts/store";
 import axios from "axios";
-
 import Constants from "expo-constants";
 
 export default function Login() {
-  const backendApi = Constants.expoConfig?.extra?.backendIp;
+  const backendApi = Constants.expoConfig?.extra?.backendIp || "192.168.29.50:8080";
 
   const [mobile, setMobile] = useState("");
+  const [password, setPassword] = useState("");
+  const [loginMethod, setLoginMethod] = useState("OTP"); // OTP or PASSWORD
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState("");
   const [message, setMessage] = useState("");
@@ -22,6 +23,20 @@ export default function Login() {
 
   const { user, setUser } = useUserStore();
   const { locations, setLocations } = useLocationStore();
+
+  useEffect(() => {
+    const fetchLoginMethod = async () => {
+      try {
+        const response = await axios.get(`http://${backendApi}/api/config/get/patient_login_method`);
+        if (response.status === 200 && response.data) {
+          setLoginMethod(response.data);
+        }
+      } catch (err) {
+        console.log("Error loading patient login method configuration:", err.message);
+      }
+    };
+    fetchLoginMethod();
+  }, []);
 
   const handleSendOTP = async () => {
     setMessage("");
@@ -84,6 +99,38 @@ export default function Login() {
     }
   };
 
+  const handlePasswordLogin = async () => {
+    setMessage("");
+    if (mobile.trim().length < 10) {
+      setMessage("Enter a valid mobile number");
+      return;
+    }
+    if (!password.trim()) {
+      setMessage("Please enter your password");
+      return;
+    }
+
+    try {
+      const resp = await axios.post(
+        `http://${backendApi}/api/user/login-password?phone=${mobile}&password=${password}`
+      );
+      if (resp.data && resp.data.user_id !== null) {
+        setUser(resp.data);
+        router.push({
+          pathname: "/(auth)/location",
+          params: { fromLogin: "true", returnTo: returnTo },
+        });
+      }
+    } catch (err) {
+      if (err.response) {
+        setMessage("Invalid credentials");
+      } else {
+        console.log(err);
+        setMessage("Authentication error! Please try again later.");
+      }
+    }
+  };
+
   return (
     <View style={styles.container}>
       {/* Header Section */}
@@ -112,23 +159,44 @@ export default function Login() {
           onChangeText={setMobile}
         />
 
-        {otpSent && (
+        {loginMethod === "PASSWORD" ? (
           <TextInput
-            placeholder="Enter OTP"
+            placeholder="Password"
             placeholderTextColor="#ccc"
             style={styles.textInput}
-            keyboardType="number-pad"
-            value={otp}
-            onChangeText={setOtp}
+            secureTextEntry
+            value={password}
+            onChangeText={setPassword}
           />
+        ) : (
+          otpSent && (
+            <TextInput
+              placeholder="Enter OTP"
+              placeholderTextColor="#ccc"
+              style={styles.textInput}
+              keyboardType="number-pad"
+              value={otp}
+              onChangeText={setOtp}
+            />
+          )
         )}
 
         <TouchableOpacity
-          onPress={otpSent ? handleVerifyOTP : handleSendOTP}
+          onPress={
+            loginMethod === "PASSWORD"
+              ? handlePasswordLogin
+              : otpSent
+              ? handleVerifyOTP
+              : handleSendOTP
+          }
           style={styles.signupbutton}
         >
           <Text style={styles.buttontext}>
-            {otpSent ? "Login" : "Send OTP"}
+            {loginMethod === "PASSWORD"
+              ? "Login"
+              : otpSent
+              ? "Login"
+              : "Send OTP"}
           </Text>
         </TouchableOpacity>
 

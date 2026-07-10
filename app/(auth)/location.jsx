@@ -35,6 +35,10 @@ export default function LocationScreen() {
   const { setDefaultPincode } = useDefaultLocPincodeStore();
 
   const fetchLocations = async () => {
+    if (!user || !user.user_id) {
+      setLocations([]);
+      return;
+    }
     try {
       const response = await axios.get(
         `http://${backendApi}/api/user-address/get-by-user?id=${user.user_id}`,

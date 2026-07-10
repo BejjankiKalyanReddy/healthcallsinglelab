@@ -124,11 +124,13 @@ export default function Cart() {
       if (!effectiveLabId || selectedLab) return;
       try {
         const response = await axios.get(`http://${backendApi}/api/lab/`);
-        const foundLab = response.data.find(
-          l => String(l.labId) === String(effectiveLabId) || String(l.lab_id) === String(effectiveLabId)
-        );
-        if (foundLab) {
-          setSelectedLab(foundLab);
+        if (response.data && Array.isArray(response.data)) {
+          const foundLab = response.data.find(
+            l => String(l.labId) === String(effectiveLabId) || String(l.lab_id) === String(effectiveLabId)
+          );
+          if (foundLab) {
+            setSelectedLab(foundLab);
+          }
         }
       } catch (err) {
         console.log("Error fetching lab details:", err);

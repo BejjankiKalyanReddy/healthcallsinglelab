@@ -1,5 +1,5 @@
 import { View, Text, TextInput, TouchableOpacity } from "react-native";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useRouter } from "expo-router";
 import { styles } from "../../styles/auth.style";
 import { BlurView } from "expo-blur";
@@ -13,38 +13,106 @@ export default function Signup() {
   const [fullname, setFullname] = useState("");
   const [mobileNumber, setMobileNumber] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [loginMethod, setLoginMethod] = useState("OTP"); // OTP or PASSWORD
   const [otpSent, setOtpSent] = useState(false);
   const [message, setMessage] = useState("");
   const [otp, setOtp] = useState("");
   const router = useRouter();
 
+  useEffect(() => {
+    const fetchLoginMethod = async () => {
+      try {
+        const response = await axios.get(`http://${backendApi}/api/config/get/patient_login_method`);
+        if (response.status === 200 && response.data) {
+          setLoginMethod(response.data);
+        }
+      } catch (err) {
+        console.log("Error loading patient login method configuration inside signup:", err.message);
+      }
+    };
+    if (backendApi) {
+      fetchLoginMethod();
+    }
+  }, [backendApi]);
+
   const handleSignup = async () => {
     setMessage("");
     setOtpSent(false);
 
-    try {
-      const user = {
-        fullname,
-        mobile_number: mobileNumber,
-        email,
-      };
+    if (!fullname.trim()) {
+      setMessage("Full name is required");
+      return;
+    }
+    if (mobileNumber.trim().length < 10) {
+      setMessage("Enter a valid mobile number");
+      return;
+    }
+    if (!email.trim()) {
+      setMessage("Email is required");
+      return;
+    }
 
-      // Simulate OTP sending
-      const res = await axios.post(
-        `http://${backendApi}/api/user/signup-request`,
-        user,
-      );
+    if (loginMethod === "PASSWORD") {
+      if (!password.trim()) {
+        setMessage("Password is required");
+        return;
+      }
+      if (password !== confirmPassword) {
+        setMessage("Passwords do not match");
+        return;
+      }
 
-      setOtpSent(true);
-    } catch (err) {
-      if (err.response.status === 409) {
-        setMessage(err.response.data);
-      } else {
-        setMessage("Error! please try again");
-        console.log(err);
-        setFullname("");
-        setMobileNumber("");
-        setEmail("");
+      try {
+        const user = {
+          fullname,
+          mobile_number: mobileNumber.trim(),
+          email: email.trim(),
+          password,
+        };
+
+        const res = await axios.post(
+          `http://${backendApi}/api/user/signup-password`,
+          user
+        );
+        if (res.status === 201 || res.status === 200) {
+          alert("Sign up successful! Please log in to continue.");
+          router.replace("/(auth)/login");
+        }
+      } catch (err) {
+        if (err.response && err.response.status === 409) {
+          setMessage(err.response.data);
+        } else {
+          setMessage("Error! please try again");
+          console.log(err);
+        }
+      }
+    } else {
+      // OTP-based signup flow
+      try {
+        const user = {
+          fullname,
+          mobile_number: mobileNumber.trim(),
+          email: email.trim(),
+        };
+
+        const res = await axios.post(
+          `http://${backendApi}/api/user/signup-request`,
+          user
+        );
+        console.log(res.data);
+        setOtpSent(true);
+      } catch (err) {
+        if (err.response && err.response.status === 409) {
+          setMessage(err.response.data);
+        } else {
+          setMessage("Error! please try again");
+          console.log(err);
+          setFullname("");
+          setMobileNumber("");
+          setEmail("");
+        }
       }
     }
   };
@@ -59,39 +127,27 @@ export default function Signup() {
         alert(
           "OTP verified successfully! You are now signed up. Login to continue.",
         );
-        // Navigate to the next screen or perform any other action
         router.replace("/(auth)/login");
       } else {
         setMessage("Invalid OTP. Please try again.");
       }
     } catch (err) {
-      if (err.response.status === 400) {
+      if (err.response && err.response.status === 400) {
         setMessage("Invalid OTP. Please try again.");
         setOtp("");
       } else {
         console.log(err);
         setMessage("Error! please try again");
-        otpSent(false);
+        setOtpSent(false);
         setFullname("");
         setEmail("");
         setMobileNumber("");
       }
     }
   };
+
   return (
     <View style={styles.container}>
-      {/* Header Section */}
-      {/* <View style={{ alignItems: "center" }}>
-        <MaterialIcons
-          style={styles.icon}
-          name="health-and-safety"
-          size={50}
-          color="red"
-        />
-        <Text style={styles.text}>HealthCall</Text>
-        <Text style={styles.subtext}>Health from everywhere</Text>
-      </View> */}
-
       <AuthBanner />
       {/* Frosted Signup Card */}
       <BlurView intensity={70} tint="light" style={styles.frostCard}>
@@ -111,6 +167,7 @@ export default function Signup() {
           value={mobileNumber}
           onChangeText={setMobileNumber}
           style={styles.textInput}
+          keyboardType="phone-pad"
         />
         <TextInput
           placeholder="Email"
@@ -118,7 +175,28 @@ export default function Signup() {
           value={email}
           onChangeText={setEmail}
           style={styles.textInput}
+          keyboardType="email-address"
         />
+        {loginMethod === "PASSWORD" && (
+          <>
+            <TextInput
+              placeholder="Password"
+              placeholderTextColor="#ccc"
+              secureTextEntry
+              value={password}
+              onChangeText={setPassword}
+              style={styles.textInput}
+            />
+            <TextInput
+              placeholder="Confirm Password"
+              placeholderTextColor="#ccc"
+              secureTextEntry
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+              style={styles.textInput}
+            />
+          </>
+        )}
 
         <TouchableOpacity onPress={handleSignup} style={styles.signupbutton}>
           <Text style={styles.buttontext}>SIGN UP</Text>
@@ -132,8 +210,8 @@ export default function Signup() {
         </Link>
       </BlurView>
 
-      {/* OTP Screen */}
-      {otpSent && (
+      {/* OTP Screen (Only used if loginMethod is OTP) */}
+      {otpSent && loginMethod === "OTP" && (
         <View style={styles.hoverScreenOtp}>
           <BlurView intensity={70} tint="light" style={styles.frostCard}>
             <Text style={styles.pageTitle}>Enter OTP</Text>
@@ -147,6 +225,7 @@ export default function Signup() {
               value={otp}
               onChangeText={setOtp}
               style={styles.textInput}
+              keyboardType="number-pad"
             />
             <TouchableOpacity
               onPress={handleVerifyOtp}

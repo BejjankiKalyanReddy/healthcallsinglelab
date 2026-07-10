@@ -337,30 +337,6 @@ export default function Search() {
                           </View>
                           <View style={styles.searchFooterMeta}>
                             <Text style={styles.reportTimeText}>⏱️ {t("report_time", language)}: {item.testReportTime}</Text>
-                            {item.collectionTube ? (
-                              <View style={styles.tubeRowSearch}>
-                                <Ionicons name="funnel-outline" size={10} color="#059669" style={{ marginRight: 4 }} />
-                                <Text style={styles.tubeTextSearch}>{t("collection_tube", language)}: {item.collectionTube}</Text>
-                              </View>
-                            ) : null}
-                            {item.testCode ? (
-                              <View style={styles.tubeRowSearch}>
-                                <Ionicons name="key-outline" size={10} color="#0ea5e9" style={{ marginRight: 4 }} />
-                                <Text style={styles.tubeTextSearch}>{t("test_code", language)}: {item.testCode}</Text>
-                              </View>
-                            ) : null}
-                            {item.method ? (
-                              <View style={styles.tubeRowSearch}>
-                                <Ionicons name="flask-outline" size={10} color="#8b5cf6" style={{ marginRight: 4 }} />
-                                <Text style={styles.tubeTextSearch}>{t("method", language)}: {item.method}</Text>
-                              </View>
-                            ) : null}
-                            {item.schedule ? (
-                              <View style={styles.tubeRowSearch}>
-                                <Ionicons name="calendar-outline" size={10} color="#f59e0b" style={{ marginRight: 4 }} />
-                                <Text style={styles.tubeTextSearch}>{t("schedule", language)}: {item.schedule}</Text>
-                              </View>
-                            ) : null}
                           </View>
                         </View>
 

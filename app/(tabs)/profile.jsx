@@ -479,7 +479,7 @@ export default function Profile() {
               <View style={styles.profileHeader}>
                 <View style={styles.avatarLarge}>
                   <Text style={styles.avatarLargeText}>
-                    {user?.fullname?.split(" ").map(n => n[0]).join("") || "KR"}
+                    {user?.fullname?.split(/\s+/).filter(Boolean).map(n => n[0]).join("").toUpperCase() || "KR"}
                   </Text>
                 </View>
                 <View style={styles.profileInfo}>

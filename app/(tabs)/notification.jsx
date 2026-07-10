@@ -34,7 +34,7 @@ export default function Notification() {
     try {
       setLoading(true);
       const response = await axios.get(`http://${backendApi}/api/orders/user/${user.user_id}`);
-      const orders = response.data || [];
+      const orders = Array.isArray(response.data) ? response.data : [];
 
       // Static health tip notifications to enrich the feed
       const generatedList = [

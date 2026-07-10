@@ -52,7 +52,7 @@ export default function Home() {
     try {
       setLoadingOrder(true);
       const response = await axios.get(`http://${backendApi}/api/orders/user/${user.user_id}`);
-      const orders = response.data || [];
+      const orders = Array.isArray(response.data) ? response.data : [];
 
       // Filter active orders: booked, pending, en-route, arrived, sample collected, collected
       const inProgress = orders.filter(

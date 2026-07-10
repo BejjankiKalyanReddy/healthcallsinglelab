@@ -48,8 +48,8 @@ export default function Labs() {
         locationRes.json(),
       ]);
 
-      setLabs(labsData || []);
-      setLabLocations(locData || []);
+      setLabs(Array.isArray(labsData) ? labsData : []);
+      setLabLocations(Array.isArray(locData) ? locData : []);
     } catch (error) {
       console.error("Error fetching labs:", error);
     } finally {

@@ -23,6 +23,7 @@ import Constants from "expo-constants";
 import * as WebBrowser from "expo-web-browser";
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
+import * as FileSystem from "expo-file-system";
 
 const formatBookingDate = (dateStr) => {
   if (!dateStr) return "N/A";
@@ -122,6 +123,27 @@ export default function OrderDetails() {
         </tr>
       `).join("") || "";
 
+      let base64TemplateImage = "";
+      if (labDetails?.invoiceTemplate && labDetails.invoiceTemplate.startsWith("http")) {
+        try {
+          const filename = labDetails.invoiceTemplate.split("/").pop() || "template.png";
+          const localUri = `${FileSystem.cacheDirectory}${filename}`;
+          const downloadResult = await FileSystem.downloadAsync(
+            labDetails.invoiceTemplate,
+            localUri
+          );
+          const base64Data = await FileSystem.readAsStringAsync(downloadResult.uri, {
+            encoding: FileSystem.EncodingType.Base64,
+          });
+          const ext = filename.split(".").pop() || "png";
+          const mimeType = ext === "jpg" || ext === "jpeg" ? "image/jpeg" : "image/png";
+          base64TemplateImage = `data:${mimeType};base64,${base64Data}`;
+        } catch (err) {
+          console.log("Error converting template image to base64 via FileSystem:", err);
+          base64TemplateImage = labDetails.invoiceTemplate;
+        }
+      }
+
       let html = "";
       if (labDetails?.invoiceTemplate && labDetails.invoiceTemplate.startsWith("http")) {
         html = `
@@ -140,12 +162,12 @@ export default function OrderDetails() {
                 padding: 0;
                 font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
                 color: #1e293b;
-                background-image: url('${labDetails.invoiceTemplate}');
-                background-size: 100% 100%;
-                background-repeat: no-repeat;
                 width: 210mm;
                 height: 297mm;
                 box-sizing: border-box;
+                position: relative;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
               }
               .content-wrapper {
                 padding-top: 55mm; /* Space for lab header */
@@ -247,6 +269,7 @@ export default function OrderDetails() {
             </style>
           </head>
           <body>
+            <img src="${base64TemplateImage}" style="position: absolute; top: 0; left: 0; width: 210mm; height: 297mm; z-index: -1;" />
             <div class="content-wrapper">
               <div class="invoice-title">Diagnostic Test Invoice</div>
               
@@ -640,8 +663,14 @@ export default function OrderDetails() {
         const tomorrow = new Date();
         tomorrow.setDate(today.getDate() + 1);
 
-        const todayStr = today.toISOString().split('T')[0];
-        const tomorrowStr = tomorrow.toISOString().split('T')[0];
+        const getLocalDateString = (d) => {
+          const year = d.getFullYear();
+          const month = String(d.getMonth() + 1).padStart(2, '0');
+          const day = String(d.getDate()).padStart(2, '0');
+          return `${year}-${month}-${day}`;
+        };
+        const todayStr = getLocalDateString(today);
+        const tomorrowStr = getLocalDateString(tomorrow);
 
         let dateLabel = dateStr;
         if (dateStr === todayStr) {
@@ -1245,6 +1274,7 @@ export default function OrderDetails() {
                   horizontal
                   showsHorizontalScrollIndicator={false}
                   contentContainerStyle={styles.dateTabsContainer}
+                  style={{ flexGrow: 0, marginBottom: 12 }}
                 >
                   {rescheduleDates.map((d) => {
                     const isSelected = selectedResDate?.id === d.id;
@@ -2084,7 +2114,6 @@ const styles = StyleSheet.create({
   },
   dateTabsContainer: {
     paddingVertical: 4,
-    marginBottom: 12,
   },
   dateTab: {
     width: 80,
